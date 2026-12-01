@@ -1,0 +1,31 @@
+/*
+  tailwind.css — point d'entrée Tailwind de socle-ui-table.
+  À importer dans la feuille CSS principale de l'application, après Tailwind et socle-ui
+  (qui fournit les tokens --socle-color-* utilisés par les tableaux) :
+
+    @import "tailwindcss";
+    @import "socle-ui/tailwind.css";
+    @import "socle-ui-table/tailwind.css";
+*/
+
+/* Fait analyser les composants par Tailwind (le chemin est relatif à ce fichier). */
+@source "./*.{vue,ts}";
+
+/*
+  Taille du texte des tableaux (SocleTable, SocleHeadRow). Sans --socle-table-font-size,
+  reprend text-sm. Ex. --socle-table-font-size: var(--text-xs).
+  L'interligne est un rapport sans unité (celui de text-sm) : il suit la taille choisie.
+*/
+@theme inline {
+  --text-socle-table: var(--socle-table-font-size, var(--text-sm));
+  --text-socle-table--line-height: calc(1.25 / 0.875);
+}
+
+@layer components {
+  /* Pendant un redimensionnement de colonne : curseur partout et pas de sélection de texte. */
+  html.socle-table-resizing,
+  html.socle-table-resizing * {
+    cursor: col-resize !important;
+    user-select: none !important;
+  }
+}

@@ -1,0 +1,6 @@
+export { default as SocleCell } from './SocleCell.vue'
+export { default as SocleHeadRow } from './SocleHeadRow.vue'
+export { default as SocleRow } from './SocleRow.vue'
+export { default as SocleTable } from './SocleTable.vue'
+export { filterRows, sortRows, sumColumn } from './table'
+export type { CellAlign, ColumnType, SortDirection, TableColumn, TableSort } from './table'
