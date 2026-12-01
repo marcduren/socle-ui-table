@@ -37,6 +37,16 @@ import SocleTable from 'socle-ui-table/SocleTable.vue'
 
 > Le guide [INTEGRATION.md](INTEGRATION.md) détaille l'intégration dans un projet Vite + Vue + Tailwind, étape par étape : installation, configuration de Tailwind et TypeScript, exemple complet, migration depuis les tableaux de socle-ui et problèmes fréquents.
 
+## Démo
+
+Le dossier `demo/` contient une application Vite + Vue 3 + Tailwind CSS v4 : un tableau de commandes avec tri, colonnes redimensionnables (largeurs mémorisées dans `localStorage`), recherche (`filterRows()`), total (`sumColumn()`), sélection de lignes, lignes alternées, mode resserré, taille du texte et thème sombre. Elle importe `socle-ui-table` depuis le dossier parent (alias Vite) et socle-ui depuis npm.
+
+```sh
+cd demo
+npm install
+npm run dev
+```
+
 ## Personnalisation
 
 - `--socle-table-font-size` : taille du texte des tableaux (défaut `text-sm`), sur `:root` ou sur un seul tableau.
