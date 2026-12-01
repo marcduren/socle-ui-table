@@ -70,12 +70,21 @@ Filtrez d'abord, puis triez : le tri porte sur moins de lignes.
 filterRows(rows, columns, query, columnNames?, locale = 'fr-FR'): R[]
 ```
 
-Renvoie les lignes dont au moins une colonne contient `query`.
+Renvoie les lignes qui contiennent **tous les mots** de `query`, chacun dans l'une des colonnes cherchées.
 
-- La recherche ignore la casse, les accents (« creche » trouve « Crèche ») et les espaces au début et à la fin de `query`.
+- **Plusieurs mots** : « dupont 2026 » trouve les lignes qui contiennent « dupont » et « 2026 », même dans deux colonnes différentes. L'ordre des mots ne compte pas.
+- **Expressions** : entre guillemets, `"rue des lilas"` ou `« rue des lilas »`, les mots doivent se suivre. Un nombre à milliers espacés (« 12 000 », « 1 250,5 ») compte comme un seul terme.
+- **Écriture ignorée** : casse, accents (« creche » trouve « Crèche »), ligatures (« oeuvre » trouve « œuvre »), apostrophes typographiques, espaces insécables et blancs multiples.
+- **Nombres et dates** : une colonne `number` se trouve aussi sous sa forme écrite dans la langue (`1250.5` : « 1250.5 », « 1250,5 », « 1 250,5 »). Une colonne `date` se trouve aussi en date courte et en date longue (« 24/11/2026 », « 24 novembre 2026 », donc « novembre »). Les valeurs vides ou invalides gardent leur seul texte brut.
+- **Texte affiché** : quand la cellule montre autre chose (un montant en euros, le libellé d'un code), donnez à la colonne `searchText`, qui fournit le texte à chercher à la place des formes ci-dessus :
+
+  ```ts
+  const euros = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+  { name: 'amount', label: 'Montant', type: 'number', searchText: (o) => (o.amount == null ? '' : euros.format(o.amount)) }
+  ```
+
 - `columnNames` limite la recherche à ces colonnes. Sans ce paramètre, ou avec une liste vide, toutes les colonnes sont parcourues.
-- Une recherche vide renvoie une copie de toutes les lignes.
-- La recherche porte sur la valeur brute convertie en texte, pas sur ce qu'affiche la cellule. Un montant `1234.5` se trouve avec « 1234.5 », pas avec « 1 234,50 », et une `Date` n'est pas lisible ainsi. Pour ces colonnes, mieux vaut les exclure avec `columnNames`.
+- Une recherche vide (ou faite seulement d'espaces) renvoie une copie de toutes les lignes.
 
 ### `sumColumn()`
 

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /*
   Démo de socle-ui-table : un tableau de commandes avec tri, redimensionnement des colonnes
-  (mémorisé dans localStorage), recherche (filterRows), total (sumColumn), sélection de lignes
-  et réglages d'apparence. Les champs viennent de socle-ui.
+  (mémorisé dans localStorage), recherche (filterRows : plusieurs mots, dates et montants),
+  total (sumColumn), sélection de lignes et réglages d'apparence. Les champs viennent de socle-ui.
 */
 import { computed, ref, watchEffect } from 'vue'
 import { SocleInput, SocleSelect } from 'socle-ui'
@@ -44,12 +44,23 @@ const orders: Order[] = [
   { id: 5, ref: 'CMD-2026-0100', client: 'Éditions Lumière', date: '2026-09-01', amount: 430, note: '' },
 ]
 
+const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
+const amountFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
+
 const columns: TableColumn<Order>[] = [
   { name: 'select', label: 'Sélection', width: 48, minWidth: 48, resizable: false },
   { name: 'ref', label: 'Référence', type: 'string', sortable: true, width: 150 },
   { name: 'client', label: 'Client', type: 'string', sortable: true, width: 220, minWidth: 100 },
   { name: 'date', label: 'Date', type: 'date', sortable: true, width: 120 },
-  { name: 'amount', label: 'Montant', type: 'number', sortable: true, width: 130 },
+  {
+    name: 'amount',
+    label: 'Montant',
+    type: 'number',
+    sortable: true,
+    width: 130,
+    // La recherche trouve aussi le montant tel qu'affiché (« 1 250,50 € »).
+    searchText: (o) => (o.amount === null ? '' : amountFormat.format(o.amount)),
+  },
   { name: 'note', label: 'Remarque', width: 220 },
 ]
 
@@ -75,7 +86,7 @@ const tableStyle = computed(() =>
 )
 
 /* Filtrer, puis trier ; le total suit la recherche. */
-const filtered = computed(() => filterRows(orders, columns, query.value, ['ref', 'client']))
+const filtered = computed(() => filterRows(orders, columns, query.value, ['ref', 'client', 'date', 'amount', 'note']))
 const rows = computed(() => sortRows(filtered.value, columns, sort.value))
 const total = computed(() => sumColumn(filtered.value, columns, 'amount'))
 
@@ -85,8 +96,6 @@ function toggle(id: number) {
   selected.value = next
 }
 
-const dateFormat = new Intl.DateTimeFormat('fr-FR', { dateStyle: 'medium' })
-const amountFormat = new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' })
 const formatDate = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number)
   return dateFormat.format(new Date(y!, m! - 1, d))
@@ -119,8 +128,8 @@ const formatDate = (iso: string) => {
               v-model="query"
               type="search"
               label="Filtrer"
-              placeholder="Référence ou client"
-              hint="filterRows() : casse et accents ignorés (« elise »)"
+              placeholder="Référence, client, date, montant, remarque"
+              hint="filterRows() : plusieurs mots, accents ignorés (« elise 2026 », « novembre », « 1 250,50 »)"
             />
           </div>
           <div class="w-60">
