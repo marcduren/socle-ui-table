@@ -9,6 +9,18 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 ### Ajouté
 
 - Démo (`demo/`) : application Vite qui présente `SocleTable` (tri, redimensionnement, recherche, total, sélection, réglages d'apparence, thème sombre). Elle n'est pas livrée avec le paquet.
+- `TableColumn.searchText` : texte cherché par `filterRows()` à la place de celui déduit de la valeur, par exemple le montant tel qu'affiché.
+
+### Modifié
+
+- `filterRows()` :
+  - Une recherche de plusieurs mots trouve les lignes qui contiennent chacun d'eux, dans n'importe quelle colonne cherchée (« dupont 2026 »). Avant, la phrase entière devait se trouver telle quelle dans une même colonne. Une expression entre guillemets (`"…"` ou `« … »`) garde ce comportement.
+  - Les colonnes `number` et `date` se trouvent aussi sous leur forme écrite dans la langue (« 1 250,5 », « 24/11/2026 », « novembre »).
+  - Les ligatures (« œ »), les apostrophes typographiques et les espaces insécables sont ignorés, comme la casse et les accents.
+
+### Corrigé
+
+- `SocleTable` : le slot des lignes n'est plus rendu deux fois à chaque mise à jour (une fois pour l'affichage, une fois pour détecter un tableau vide).
 
 ## [0.1.0] - 2026-12-01
 

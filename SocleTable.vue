@@ -24,7 +24,7 @@
   - Slot empty : affiché sur toute la largeur quand le slot par défaut ne rend aucune ligne.
 -->
 <script setup lang="ts" generic="R">
-import { Comment, Fragment, Text, computed, provide, type VNode } from 'vue'
+import { Comment, Fragment, Text, computed, provide, type FunctionalComponent, type VNode } from 'vue'
 import SocleHeadRow from './SocleHeadRow.vue'
 import { TABLE_CONTEXT, type SortDirection, type TableColumn, type TableSort } from './table'
 
@@ -91,8 +91,12 @@ function isEmpty(nodes: unknown): boolean {
   })
 }
 
-/** Appelé au rendu : réévalué à chaque mise à jour des lignes. */
-const showEmpty = () => !!slots.empty && isEmpty(slots.default?.())
+/**
+  Affiche des vnodes déjà rendus. Le slot des lignes est appelé une seule fois par rendu,
+  dans le template : son résultat sert à la fois à l'affichage et au test « aucune ligne ».
+*/
+const VNodes: FunctionalComponent<{ nodes: unknown }> = (p) => p.nodes as VNode[]
+VNodes.props = ['nodes']
 
 const hasCaption = computed(() => !!props.caption || !!slots.caption)
 </script>
@@ -131,12 +135,14 @@ const hasCaption = computed(() => !!props.caption || !!slots.caption)
           hover && '[&>tr:not([data-socle-empty]):hover]:bg-socle-surface-hover',
         ]"
       >
-        <slot />
-        <tr v-if="showEmpty()" data-socle-empty>
-          <td :colspan="columns.length" class="px-3 py-6 text-center text-socle-text-subtle">
-            <slot name="empty" />
-          </td>
-        </tr>
+        <template v-for="rows in [slots.default?.()]" :key="0">
+          <VNodes :nodes="rows" />
+          <tr v-if="slots.empty && isEmpty(rows)" data-socle-empty>
+            <td :colspan="columns.length" class="px-3 py-6 text-center text-socle-text-subtle">
+              <slot name="empty" />
+            </td>
+          </tr>
+        </template>
       </tbody>
     </table>
   </div>

@@ -36,8 +36,13 @@ export interface TableColumn<R = any> {
   maxWidth?: number
   /** La colonne peut être redimensionnée (défaut : true). */
   resizable?: boolean
-  /** Valeur utilisée pour le tri, si elle n'est pas `row[name]`. */
+  /** Valeur de la colonne, si elle n'est pas `row[name]` : utilisée par le tri, la recherche et le total. */
   value?: (row: R) => unknown
+  /**
+   * Texte cherché par filterRows(), à la place de celui déduit de la valeur et du type.
+   * Utile quand la cellule affiche autre chose que la valeur brute (montant en euros, libellé d'un code…).
+   */
+  searchText?: (row: R) => string | null | undefined
   /** Comparaison personnalisée, à la place de celle du type (ordre croissant). */
   compare?: (a: R, b: R) => number
 }
@@ -125,8 +130,70 @@ export function sortRows<R>(
 }
 
 /**
- * Filtre les lignes selon un texte de recherche.
- * Par défaut, cherche dans les colonnes indiquées (ou toutes les colonnes si omis).
+ * Texte comparable : sans casse, sans accents (« É » → « e »), ligatures dépliées (« œ » → « oe »),
+ * apostrophes typographiques ramenées à « ' » et blancs (espaces insécables compris) réduits à une espace.
+ */
+function normalizeText(v: string, locale: string): string {
+  return v
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase(locale)
+    .replace(/œ/g, 'oe')
+    .replace(/æ/g, 'ae')
+    .replace(/ß/g, 'ss')
+    .replace(/[’‘ʼ]/g, "'")
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/**
+ * Découpe une recherche en termes : les mots, les expressions entre guillemets
+ * ("rue des Lilas" ou « rue des Lilas ») et les nombres à milliers espacés (« 12 000 », « 1 250,5 »),
+ * gardés d'un seul tenant.
+ */
+function searchTerms(query: string, locale: string): string[] {
+  const terms: string[] = []
+  for (const m of normalizeText(query, locale).matchAll(/"([^"]*)"?|«([^»]*)»?|(?<!\S)(\d{1,3}(?: \d{3})+(?:[,.]\d+)?)(?!\S)|(\S+)/g)) {
+    const t = (m[1] ?? m[2] ?? m[3] ?? m[4] ?? '').trim()
+    if (t) terms.push(t)
+  }
+  return terms
+}
+
+/**
+ * Formes d'une valeur sous lesquelles la recherche la trouve : le texte brut, et pour les colonnes
+ * 'number' et 'date', les écritures courantes dans la langue (« 1 250,5 », « 1250,5 » ;
+ * « 24/11/2026 », « 24 novembre 2026 »).
+ */
+function searchForms(raw: unknown, type: ColumnType, fmt: Formatters): string[] {
+  if (raw == null || raw === '') return []
+  const forms = raw instanceof Date ? [] : [String(raw)]
+  if (type === 'number') {
+    const n = toNumber(raw)
+    if (Number.isFinite(n)) forms.push(fmt.number.format(n), fmt.numberPlain.format(n))
+  } else if (type === 'date') {
+    const t = toTime(raw)
+    if (Number.isFinite(t)) forms.push(fmt.dateShort.format(t), fmt.dateLong.format(t))
+  }
+  return forms
+}
+
+interface Formatters {
+  number: Intl.NumberFormat
+  numberPlain: Intl.NumberFormat
+  dateShort: Intl.DateTimeFormat
+  dateLong: Intl.DateTimeFormat
+}
+
+/**
+ * Filtre les lignes selon un texte de recherche. Renvoie un nouveau tableau.
+ *
+ * - Chaque mot doit se trouver dans l'une des colonnes cherchées (« dupont 2026 » : les deux mots,
+ *   éventuellement dans deux colonnes différentes) ; une expression entre guillemets reste entière.
+ * - Casse, accents, ligatures et types d'espaces sont ignorés.
+ * - Les colonnes 'number' et 'date' se trouvent aussi sous leur forme écrite (« 1 250,5 », « 24/11/2026 »,
+ *   « novembre ») ; `searchText` remplace ce texte par celui de la cellule.
+ * - Cherche dans les colonnes `columnNames`, ou dans toutes si la liste est absente ou vide.
  */
 export function filterRows<R>(
   rows: readonly R[],
@@ -135,29 +202,33 @@ export function filterRows<R>(
   columnNames?: readonly string[],
   locale = 'fr-FR',
 ): R[] {
-  const q = query.trim().toLocaleLowerCase(locale)
-  if (!q) return rows.slice()
+  const terms = searchTerms(query, locale)
+  if (terms.length === 0) return rows.slice()
 
-  const targets = columnNames?.length
-    ? columns.filter((c) => columnNames.includes(c.name))
-    : columns
+  const targets = columnNames?.length ? columns.filter((c) => columnNames.includes(c.name)) : columns
+  const fmt: Formatters = {
+    number: new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }),
+    numberPlain: new Intl.NumberFormat(locale, { maximumFractionDigits: 20, useGrouping: false }),
+    dateShort: new Intl.DateTimeFormat(locale, { dateStyle: 'short' }),
+    dateLong: new Intl.DateTimeFormat(locale, { dateStyle: 'long' }),
+  }
 
-  const normalize = (v: unknown) =>
-    v == null
-      ? ''
-      : String(v)
-          .normalize('NFD')
-          .replace(/\p{Diacritic}/gu, '')
-          .toLocaleLowerCase(locale)
+  // Texte de chaque colonne cherchée, réuni en un seul : un mot peut se trouver dans n'importe laquelle.
+  // Les formes sont séparées par un caractère qu'aucun terme ne contient : pas de correspondance à cheval.
+  const haystack = (row: R) =>
+    targets
+      .flatMap((col) => {
+        if (col.searchText) return [col.searchText(row) ?? '']
+        const raw = col.value ? col.value(row) : (row as Record<string, unknown>)[col.name]
+        return searchForms(raw, col.type ?? 'string', fmt)
+      })
+      .map((t) => normalizeText(t, locale))
+      .join('\u0000')
 
-  const needle = normalize(q)
-
-  return rows.filter((row) =>
-    targets.some((col) => {
-      const read = col.value ?? ((r: R) => (r as Record<string, unknown>)[col.name])
-      return normalize(read(row)).includes(needle)
-    }),
-  )
+  return rows.filter((row) => {
+    const text = haystack(row)
+    return terms.every((t) => text.includes(t))
+  })
 }
 
 /**
