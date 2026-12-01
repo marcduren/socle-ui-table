@@ -35,6 +35,8 @@ Chaque composant peut aussi être importé seul :
 import SocleTable from 'socle-ui-table/SocleTable.vue'
 ```
 
+> Le guide [INTEGRATION.md](INTEGRATION.md) détaille l'intégration dans un projet Vite + Vue + Tailwind, étape par étape : installation, configuration de Tailwind et TypeScript, exemple complet, migration depuis les tableaux de socle-ui et problèmes fréquents.
+
 ## Personnalisation
 
 - `--socle-table-font-size` : taille du texte des tableaux (défaut `text-sm`), sur `:root` ou sur un seul tableau.
