@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img" aria-label="socle-ui">
+  <style>
+    .n { fill: #1e293b; }
+    @media (prefers-color-scheme: dark) { .n { fill: #f8fafc; } }
+  </style>
+  <!-- Logo socle-ui, « Strates » : trois couches en gradins ; la plus haute (accent) évoque le top layer. -->
+  <rect x="22" y="8" width="20" height="13" rx="3" fill="#3b82f6"/>
+  <rect class="n" x="14" y="25" width="36" height="13" rx="3" opacity=".55"/>
+  <rect class="n" x="6" y="42" width="52" height="14" rx="3"/>
+</svg>

@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Tokens et composants de socle-ui (paquet npm), puis les tableaux (alias `socle-ui-table`
+   → dossier parent, voir vite.config.ts). L'ordre compte : les tableaux lisent les tokens. */
+@import "socle-ui/tailwind.css";
+@import "socle-ui-table/tailwind.css";
+
+/* Thème sombre, choisi par le bouton de l'en-tête (attribut data-theme sur <html>). */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --socle-color-accent-text: var(--color-teal-400);
+  --socle-color-border: var(--color-slate-600);
+  --socle-color-border-strong: var(--color-slate-500);
+  --socle-color-border-subtle: var(--color-slate-700);
+  --socle-color-surface: var(--color-slate-900);
+  --socle-color-surface-muted: var(--color-slate-950);
+  --socle-color-surface-hover: var(--color-slate-800);
+  --socle-color-text: var(--color-slate-100);
+  --socle-color-text-muted: var(--color-slate-300);
+  --socle-color-text-subtle: var(--color-slate-400);
+  --socle-color-placeholder: var(--color-slate-500);
+}
