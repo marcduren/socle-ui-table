@@ -1,6 +1,6 @@
 {
   "name": "socle-ui-table",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tableau Vue 3 accessible pour socle-ui : en-têtes triables et redimensionnables, lignes, cellules alignées selon la colonne.",
   "license": "MIT",
   "author": "Marc DUREN",

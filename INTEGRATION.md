@@ -36,9 +36,9 @@ Côté navigateurs, les tableaux n'utilisent rien de récent au-delà de ce qu'e
 ### Depuis le dépôt Git
 
 ```sh
-npm install "github:marcduren/socle-ui-table#v0.1.0"
+npm install "github:marcduren/socle-ui-table#v0.2.0"
 # forme longue équivalente :
-# npm install "git+https://github.com/marcduren/socle-ui-table.git#v0.1.0"
+# npm install "git+https://github.com/marcduren/socle-ui-table.git#v0.2.0"
 ```
 
 - Indiquez un tag ou un commit après `#` pour figer la version. Sans cela, `npm install` peut récupérer une autre version d'une machine à l'autre.
@@ -63,13 +63,13 @@ npm crée un **lien symbolique** `node_modules/socle-ui-table` vers le dossier :
 Dans le dossier de socle-ui-table :
 
 ```sh
-npm pack            # produit socle-ui-table-0.1.0.tgz
+npm pack            # produit socle-ui-table-0.2.0.tgz
 ```
 
 Puis dans l'application :
 
 ```sh
-npm install ../chemin/vers/socle-ui-table-0.1.0.tgz
+npm install ../chemin/vers/socle-ui-table-0.2.0.tgz
 ```
 
 L'archive ne contient que les fichiers listés dans le champ `files` du `package.json` : composants, `index.ts`, `table.ts`, `tailwind.css`, `docs/` et `CHANGELOG.md`.
@@ -266,7 +266,7 @@ Jusqu'à la version 0.8.0, `SocleTable`, `SocleHeadRow`, `SocleRow`, `SocleCell`
 | Étape | Fichier | À faire |
 | --- | --- | --- |
 | Prérequis | | socle-ui ≥ 0.8.0 intégré ([son guide](https://github.com/marcduren/socle-ui/blob/master/INTEGRATION.md)) |
-| Installation | `package.json` | `npm install "github:marcduren/socle-ui-table#v0.1.0"`, ou depuis un dossier ou une archive |
+| Installation | `package.json` | `npm install "github:marcduren/socle-ui-table#v0.2.0"`, ou depuis un dossier ou une archive |
 | Vite | `vite.config.ts` | rien de plus que pour socle-ui |
 | Tailwind | `src/style.css` | `@import "socle-ui-table/tailwind.css";` après `@import "socle-ui/tailwind.css";` |
 | TypeScript | `tsconfig.json` | `"moduleResolution": "Bundler"` (déjà fait pour socle-ui) |
