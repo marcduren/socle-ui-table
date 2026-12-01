@@ -10,6 +10,10 @@ Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le pr
 
 - Démo (`demo/`) : application Vite qui présente `SocleTable` (tri, redimensionnement, recherche, total, sélection, réglages d'apparence, thème sombre). Elle n'est pas livrée avec le paquet.
 
+### Corrigé
+
+- `SocleTable` : le slot des lignes n'est plus rendu deux fois à chaque mise à jour (une fois pour l'affichage, une fois pour détecter un tableau vide).
+
 ## [0.1.0] - 2026-12-01
 
 ### Ajouté
