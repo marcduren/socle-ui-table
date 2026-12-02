@@ -62,8 +62,9 @@ interface TableColumn<R> {
   minWidth?: number                    // défaut 80
   maxWidth?: number                    // pas de limite par défaut
   resizable?: boolean                  // défaut true
-  value?: (row: R) => unknown          // valeur de la colonne, si ce n'est pas row[name] (tri, recherche, total)
+  value?: (row: R) => unknown          // valeur de la colonne, si ce n'est pas row[name] (tri, recherche, total, export)
   searchText?: (row: R) => string | null | undefined  // texte cherché par filterRows(), s'il diffère de la valeur
+  exportText?: (row: R) => string | number | null | undefined  // valeur écrite par exportCsv(), si elle diffère de la valeur
   compare?: (a: R, b: R) => number     // comparaison personnalisée (ordre croissant)
 }
 

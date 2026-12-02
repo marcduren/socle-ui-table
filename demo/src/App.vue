@@ -2,7 +2,7 @@
 /*
   Démo de socle-ui-table : un tableau de commandes avec tri, redimensionnement des colonnes
   (mémorisé dans localStorage), recherche (filterRows : plusieurs mots, dates et montants),
-  total (sumColumn), sélection de lignes et réglages d'apparence. Les champs viennent de socle-ui.
+  total (sumColumn), export CSV (downloadCsv), sélection de lignes et réglages d'apparence. Les champs viennent de socle-ui.
 */
 import { computed, ref, watchEffect } from 'vue'
 import { SocleInput, SocleSelect } from 'socle-ui'
@@ -10,6 +10,7 @@ import {
   SocleCell,
   SocleRow,
   SocleTable,
+  downloadCsv,
   filterRows,
   sortRows,
   sumColumn,
@@ -90,6 +91,10 @@ const filtered = computed(() => filterRows(orders, columns, query.value, ['ref',
 const rows = computed(() => sortRows(filtered.value, columns, sort.value))
 const total = computed(() => sumColumn(filtered.value, columns, 'amount'))
 
+/* Export : les lignes affichées (filtrées et triées), sans la colonne de sélection. */
+const exportColumns = ['ref', 'client', 'date', 'amount', 'note']
+const exporter = () => downloadCsv(rows.value, columns, 'commandes.csv', { columnNames: exportColumns })
+
 function toggle(id: number) {
   const next = new Set(selected.value)
   if (!next.delete(id)) next.add(id)
@@ -149,6 +154,9 @@ const formatDate = (iso: string) => {
             <input v-model="wrapNotes" type="checkbox" class="size-4 accent-socle-accent" />
             Remarques sur plusieurs lignes
           </label>
+          <button type="button" class="socle-button" :disabled="rows.length === 0" @click="exporter">
+            Exporter en CSV
+          </button>
         </div>
       </div>
 

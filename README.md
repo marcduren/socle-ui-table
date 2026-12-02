@@ -1,13 +1,13 @@
 # socle-ui-table
 
-Tableau Vue 3 accessible, compagnon de [socle-ui](https://github.com/marcduren/socle-ui) : en-têtes triables et redimensionnables, lignes, cellules alignées selon la colonne, et fonctions utilitaires (tri, recherche, total).
+Tableau Vue 3 accessible, compagnon de [socle-ui](https://github.com/marcduren/socle-ui) : en-têtes triables et redimensionnables, lignes, cellules alignées selon la colonne, et fonctions utilitaires (tri, recherche, total, export CSV).
 
 | Composant | Rôle |
 | --- | --- |
 | [`SocleTable`, `SocleRow`, `SocleCell`](docs/SocleTable.md) | Tableau complet : en-têtes triables et redimensionnables, lignes, cellules alignées selon la colonne |
 | [`SocleHeadRow`](docs/SocleHeadRow.md) | Ligne d'en-têtes de tableau : colonnes redimensionnables et triables |
 
-Fonctions (`table.ts`) : `sortRows()`, `filterRows()`, `sumColumn()`, et les types `TableColumn`, `TableSort`, `SortDirection`, `ColumnType`, `CellAlign`.
+Fonctions (`table.ts`) : `sortRows()`, `filterRows()`, `sumColumn()`, `exportCsv()`, `downloadCsv()`, et les types `TableColumn`, `TableSort`, `SortDirection`, `ColumnType`, `CellAlign`, `ExportOptions`.
 
 ## Prérequis
 
@@ -39,7 +39,7 @@ import SocleTable from 'socle-ui-table/SocleTable.vue'
 
 ## Démo
 
-Le dossier `demo/` contient une application Vite + Vue 3 + Tailwind CSS v4 : un tableau de commandes avec tri, colonnes redimensionnables (largeurs mémorisées dans `localStorage`), recherche (`filterRows()`), total (`sumColumn()`), sélection de lignes, lignes alternées, mode resserré, taille du texte et thème sombre. Elle importe `socle-ui-table` depuis le dossier parent (alias Vite) et socle-ui depuis npm.
+Le dossier `demo/` contient une application Vite + Vue 3 + Tailwind CSS v4 : un tableau de commandes avec tri, colonnes redimensionnables (largeurs mémorisées dans `localStorage`), recherche (`filterRows()`), total (`sumColumn()`), export CSV (`downloadCsv()`), sélection de lignes, lignes alternées, mode resserré, taille du texte et thème sombre. Elle importe `socle-ui-table` depuis le dossier parent (alias Vite) et socle-ui depuis npm.
 
 ```sh
 cd demo

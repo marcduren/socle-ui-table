@@ -4,6 +4,7 @@
   Le composant affiche les en-têtes et met à jour l'état du tri (v-model:sort) ;
   c'est l'appelant qui trie ses lignes, avec sortRows() ou sa propre fonction.
   Le `name` de chaque colonne fait le lien entre les deux.
+  exportCsv() et downloadCsv() écrivent les lignes (déjà filtrées et triées) dans un fichier CSV.
 */
 
 import type { InjectionKey } from 'vue'
@@ -43,6 +44,11 @@ export interface TableColumn<R = any> {
    * Utile quand la cellule affiche autre chose que la valeur brute (montant en euros, libellé d'un code…).
    */
   searchText?: (row: R) => string | null | undefined
+  /**
+   * Valeur écrite par exportCsv() à la place de celle déduite de la valeur et du type.
+   * Utile quand le fichier doit contenir autre chose que la valeur brute (libellé d'un code, montant avec devise…).
+   */
+  exportText?: (row: R) => string | number | null | undefined
   /** Comparaison personnalisée, à la place de celle du type (ordre croissant). */
   compare?: (a: R, b: R) => number
 }
@@ -252,6 +258,115 @@ export function sumColumn<R>(
   }
   return total
 }
+/* ---------- Export ---------- */
+
+export interface ExportOptions {
+  /** Colonnes exportées, par `name`. Sans ce paramètre, ou avec une liste vide, toutes les colonnes. */
+  columnNames?: readonly string[]
+  /** Séparateur de champs (défaut : « ; », celui qu'Excel attend avec une langue française). */
+  separator?: string
+  /** Écrit une première ligne avec les libellés des colonnes (défaut : true). */
+  header?: boolean
+  /**
+   * Préfixe d'une apostrophe les textes qui commencent par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot,
+   * pour qu'un tableur ne les exécute pas comme une formule (défaut : true). Les nombres ne sont pas touchés.
+   */
+  escapeFormulas?: boolean
+  /** Langue des nombres écrits (défaut : 'fr-FR' : « 1250,5 »). */
+  locale?: string
+}
+
+const pad = (n: number) => String(n).padStart(2, '0')
+
+/** Date locale au format ISO : « 2026-11-24 », ou « 2026-11-24 10:30 » si elle a une heure. */
+function isoLocal(t: number): string {
+  const d = new Date(t)
+  const day = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+  return d.getHours() || d.getMinutes() || d.getSeconds() ? `${day} ${pad(d.getHours())}:${pad(d.getMinutes())}` : day
+}
+
+/** Champ CSV : entre guillemets s'il contient le séparateur, un guillemet ou un saut de ligne. */
+function csvField(v: string, separator: string): string {
+  return v.includes(separator) || /["\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v
+}
+
+/**
+ * Écrit les lignes au format CSV (RFC 4180 : fins de ligne CRLF, guillemets doublés). Renvoie une chaîne,
+ * sans modifier les lignes. Ne trie ni ne filtre : passez les lignes que l'utilisateur voit.
+ *
+ *   const csv = exportCsv(rows.value, columns, { columnNames: ['ref', 'client', 'amount'] })
+ *
+ * - Les colonnes 'number' sont écrites sans séparateur de milliers (« 1250,5 »), les colonnes 'date' en ISO
+ *   (« 2026-11-24 ») : un tableur les reconnaît comme des nombres et des dates.
+ * - `exportText` remplace la valeur d'une colonne ; les valeurs vides donnent un champ vide.
+ */
+export function exportCsv<R>(
+  rows: readonly R[],
+  columns: readonly TableColumn<R>[],
+  options: ExportOptions = {},
+): string {
+  const { columnNames, separator = ';', header = true, escapeFormulas = true, locale = 'fr-FR' } = options
+  const targets = columnNames?.length ? columns.filter((c) => columnNames.includes(c.name)) : columns
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 20, useGrouping: false })
+
+  const cell = (col: TableColumn<R>, row: R): string => {
+    let text: string
+    let isText = true
+    if (col.exportText) {
+      const v = col.exportText(row)
+      if (v == null) return ''
+      isText = typeof v === 'string'
+      text = String(v)
+    } else {
+      const raw = col.value ? col.value(row) : (row as Record<string, unknown>)[col.name]
+      if (isEmpty(raw)) return ''
+      const type = col.type ?? 'string'
+      const n = type === 'number' ? toNumber(raw) : NaN
+      const t = type === 'date' || raw instanceof Date ? toTime(raw) : NaN
+      if (Number.isFinite(n)) {
+        text = number.format(n)
+        isText = false
+      } else if (Number.isFinite(t)) {
+        text = isoLocal(t)
+        isText = false
+      } else {
+        text = String(raw)
+      }
+    }
+    if (isText && escapeFormulas && /^[=+\-@\t\r]/.test(text)) text = `'${text}`
+    return csvField(text, separator)
+  }
+
+  const lines: string[] = []
+  if (header) lines.push(targets.map((c) => csvField(c.label, separator)).join(separator))
+  for (const row of rows) lines.push(targets.map((c) => cell(c, row)).join(separator))
+  return lines.join('\r\n')
+}
+
+/**
+ * Télécharge les lignes dans un fichier CSV (navigateur uniquement). Le fichier commence par un BOM UTF-8 :
+ * Excel lit alors correctement les accents. Mêmes paramètres qu'exportCsv().
+ *
+ *   downloadCsv(rows.value, columns, 'commandes.csv')
+ */
+export function downloadCsv<R>(
+  rows: readonly R[],
+  columns: readonly TableColumn<R>[],
+  filename = 'export.csv',
+  options?: ExportOptions,
+): void {
+  if (typeof document === 'undefined') return
+  const blob = new Blob(['\uFEFF', exportCsv(rows, columns, options)], { type: 'text/csv;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = filename
+  document.body.appendChild(a)
+  a.click()
+  a.remove()
+  URL.revokeObjectURL(url)
+}
+
 /* ---------- Contexte partagé par SocleTable avec SocleRow et SocleCell ---------- */
 
 /** Ce que SocleTable transmet à ses lignes et cellules (provide / inject). Interne. */

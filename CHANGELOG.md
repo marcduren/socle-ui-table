@@ -4,6 +4,16 @@ Les changements notables de socle-ui-table sont consignés ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.3.0] - 2026-12-02
+
+### Ajouté
+
+- `exportCsv(rows, columns, options?)` : écrit les lignes au format CSV (séparateur « ; », fins de ligne CRLF, nombres et dates lisibles par un tableur). Options : `columnNames`, `separator`, `header`, `escapeFormulas`, `locale`.
+- `downloadCsv(rows, columns, filename?, options?)` : télécharge ce CSV dans un fichier (avec BOM UTF-8, pour les accents sous Excel).
+- `TableColumn.exportText` : valeur écrite dans le fichier à la place de celle déduite de la valeur et du type.
+- Type `ExportOptions`.
+- Démo : bouton « Exporter en CSV » (lignes filtrées et triées, colonne de sélection exclue).
+
 ## [0.2.0] - 2026-12-01
 
 ### Ajouté

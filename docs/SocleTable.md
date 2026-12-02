@@ -4,7 +4,7 @@
 
 Tableau complet, prêt à l'emploi : `SocleTable` pose le conteneur défilant, le `<table>`, les en-têtes ([`SocleHeadRow`](SocleHeadRow.md) : tri et redimensionnement des colonnes) et le corps. Les lignes s'écrivent avec `SocleRow` et `SocleCell`.
 
-Comme `SocleHeadRow`, `SocleTable` ne trie pas les lignes : il tient à jour `v-model:sort`, et l'appelant trie ses données, avec [`sortRows()`](SocleHeadRow.md#tri--sortrows) ou sa propre fonction. Il ne filtre pas non plus : voir [`filterRows()` et `sumColumn()`](#recherche-et-total--filterrows-sumcolumn).
+Comme `SocleHeadRow`, `SocleTable` ne trie pas les lignes : il tient à jour `v-model:sort`, et l'appelant trie ses données, avec [`sortRows()`](SocleHeadRow.md#tri--sortrows) ou sa propre fonction. Il ne filtre pas non plus : voir [`filterRows()` et `sumColumn()`](#recherche-et-total--filterrows-sumcolumn). L'export des lignes en CSV est décrit dans [`exportCsv()` et `downloadCsv()`](#export--exportcsv-downloadcsv).
 
 ```vue
 <script setup lang="ts">
@@ -97,6 +97,47 @@ Renvoie la somme des valeurs de la colonne `columnName` sur les lignes données.
 - Les nombres et les chaînes écrites à la française (« 1 234,50 ») sont additionnés, comme pour le tri des colonnes `number`.
 - Les valeurs vides ou non numériques sont ignorées.
 - Une colonne absente de `columns` donne `0`.
+
+## Export : `exportCsv()`, `downloadCsv()`
+
+Même principe que les fonctions précédentes : passez les lignes que l'utilisateur voit (filtrées, puis triées), le fichier contient exactement cela.
+
+```vue
+<script setup lang="ts">
+import { downloadCsv } from 'socle-ui-table'
+
+const exportable = ['ref', 'client', 'date', 'amount'] // sans la colonne de sélection
+const exporter = () => downloadCsv(rows.value, columns, 'commandes.csv', { columnNames: exportable })
+</script>
+
+<template>
+  <button type="button" @click="exporter">Exporter en CSV</button>
+</template>
+```
+
+```ts
+exportCsv(rows, columns, options?): string
+downloadCsv(rows, columns, filename = 'export.csv', options?): void
+```
+
+`exportCsv()` renvoie le texte du CSV (pour l'envoyer à un serveur, le copier…) ; `downloadCsv()` le télécharge dans un fichier, côté navigateur uniquement, avec un BOM UTF-8 pour que les accents s'affichent bien sous Excel.
+
+| Option | Type | Défaut | Description |
+| --- | --- | --- | --- |
+| `columnNames` | `string[]` | toutes | Colonnes exportées, par `name`. Une colonne qui n'est pas une donnée (sélection, actions) s'exclut en les listant. L'ordre est celui de `columns`. |
+| `separator` | `string` | `';'` | Séparateur de champs (celui qu'Excel attend en français). `','` pour un CSV anglo-saxon. |
+| `header` | `boolean` | `true` | Première ligne avec les libellés des colonnes. |
+| `escapeFormulas` | `boolean` | `true` | Préfixe d'une apostrophe les textes qui commencent par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot, pour qu'un tableur ne les exécute pas comme une formule. Les nombres ne sont pas touchés. |
+| `locale` | `string` | `'fr-FR'` | Langue des nombres : `1250,5` en français, `1250.5` avec `'en-US'`. |
+
+- **Valeurs** : lues dans `column.value`, ou à défaut `row[name]`, comme pour le tri. Une colonne `number` est écrite sans séparateur de milliers (`1250,5`) et une colonne `date` en ISO (`2026-11-24`, avec l'heure si elle existe) : le tableur les reconnaît comme des nombres et des dates. Une valeur vide donne un champ vide.
+- **Texte du fichier** : quand le fichier doit contenir autre chose que la valeur brute, donnez à la colonne `exportText` :
+
+  ```ts
+  { name: 'status', label: 'Statut', exportText: (o) => STATUS_LABELS[o.status] }
+  ```
+
+- **Format** : RFC 4180, fins de ligne CRLF ; les champs qui contiennent le séparateur, un guillemet ou un saut de ligne sont entre guillemets (guillemets doublés).
 
 ## SocleTable
 
