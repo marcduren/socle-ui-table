@@ -15,6 +15,7 @@ import {
   sortRows,
   sumColumn,
   type TableColumn,
+  type TableLines,
   type TableSort,
 } from 'socle-ui-table'
 
@@ -70,6 +71,13 @@ const widths = ref<Record<string, number>>({})
 const query = ref('')
 const striped = ref(false)
 const dense = ref(false)
+const lines = ref<TableLines>('horizontal')
+const lineOptions = [
+  { value: 'horizontal', label: 'Horizontaux (défaut)' },
+  { value: 'vertical', label: 'Verticaux' },
+  { value: 'both', label: 'Horizontaux et verticaux' },
+  { value: 'none', label: 'Aucun' },
+]
 const wrapNotes = ref(false)
 const selected = ref(new Set<number>([3]))
 
@@ -140,6 +148,9 @@ const formatDate = (iso: string) => {
           <div class="w-60">
             <SocleSelect v-model="fontSize" label="Taille du texte" :options="fontSizes" hint="--socle-table-font-size" />
           </div>
+          <div class="w-60">
+            <SocleSelect v-model="lines" label="Traits" :options="lineOptions" hint="prop lines" />
+          </div>
         </div>
         <div class="flex flex-wrap gap-x-5 gap-y-2 text-sm text-socle-text-muted">
           <label class="flex items-center gap-2">
@@ -166,6 +177,7 @@ const formatDate = (iso: string) => {
         :columns="columns"
         :striped="striped"
         :dense="dense"
+        :lines="lines"
         :style="tableStyle"
         caption="Commandes"
         storage-key="socle-table-demo-widths"

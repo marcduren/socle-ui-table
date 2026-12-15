@@ -18,7 +18,8 @@
   - Comme SocleHeadRow, le composant ne trie pas les lignes : l'appelant les trie (sortRows()).
   - caption : titre du tableau, lu par les lecteurs d'écran (visible avec caption-visible).
   - Aspect : striped (une ligne sur deux teintée), hover (survol des lignes, actif par défaut),
-             dense (cellules resserrées).
+             dense (cellules resserrées), lines (traits entre les cellules : 'horizontal' par défaut,
+             'vertical', 'both' ou 'none').
   - Taille du texte : token --socle-table-font-size (défaut text-sm), sur :root ou sur le tableau :
       <SocleTable style="--socle-table-font-size: var(--text-xs)" … />
   - Slot empty : affiché sur toute la largeur quand le slot par défaut ne rend aucune ligne.
@@ -26,7 +27,7 @@
 <script setup lang="ts" generic="R">
 import { Comment, Fragment, Text, computed, provide, type FunctionalComponent, type VNode } from 'vue'
 import SocleHeadRow from './SocleHeadRow.vue'
-import { TABLE_CONTEXT, type SortDirection, type TableColumn, type TableSort } from './table'
+import { TABLE_CONTEXT, type SortDirection, type TableColumn, type TableLines, type TableSort } from './table'
 
 const props = withDefaults(
   defineProps<{
@@ -41,6 +42,8 @@ const props = withDefaults(
     hover?: boolean
     /** Cellules resserrées. */
     dense?: boolean
+    /** Traits entre les cellules : horizontaux (entre les lignes), verticaux (entre les colonnes), les deux, ou aucun. */
+    lines?: TableLines
     /** Passe le tableau en `table-layout: fixed`, avec pour largeur la somme des colonnes. */
     autoTableWidth?: boolean
     /** Pas du redimensionnement au clavier, en pixels (×5 avec Maj). */
@@ -49,7 +52,7 @@ const props = withDefaults(
     storageKey?: string
     labels?: Partial<{ resize: string }>
   }>(),
-  { hover: true, autoTableWidth: true, step: 10 },
+  { hover: true, lines: 'horizontal', autoTableWidth: true, step: 10 },
 )
 
 /** Tri courant : nom de la colonne et sens, ou null. */
@@ -75,6 +78,9 @@ provide(TABLE_CONTEXT, {
   get dense() {
     return props.dense
   },
+  get lines() {
+    return props.lines
+  },
 })
 
 /** Un rendu sans ligne : rien, des commentaires (v-if), des fragments vides (v-for sur []). */
@@ -99,11 +105,27 @@ const VNodes: FunctionalComponent<{ nodes: unknown }> = (p) => p.nodes as VNode[
 VNodes.props = ['nodes']
 
 const hasCaption = computed(() => !!props.caption || !!slots.caption)
+
+/*
+  Traits posés depuis le tableau : ils valent pour les SocleRow comme pour des <tr> écrits à la main.
+  Le trait sous les en-têtes reste toujours affiché.
+*/
+const linesClass = computed(() => {
+  const h = props.lines === 'horizontal' || props.lines === 'both'
+  const v = props.lines === 'vertical' || props.lines === 'both'
+  return [
+    h && '[&>tbody>tr:not(:last-child)]:border-b',
+    v && '[&_:is(td,th):not(:last-child)]:border-e',
+  ]
+})
 </script>
 
 <template>
   <div class="overflow-x-auto rounded-socle border border-socle-border-subtle bg-socle-surface">
-    <table class="border-collapse text-socle-table text-socle-text">
+    <table
+      class="border-collapse text-socle-table text-socle-text [&_:is(tr,td,th)]:border-socle-border-subtle"
+      :class="linesClass"
+    >
       <caption
         v-if="hasCaption"
         :class="

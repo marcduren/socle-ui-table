@@ -151,10 +151,21 @@ downloadCsv(rows, columns, filename = 'export.csv', options?): void
 | `striped` | `boolean` | `false` | Une ligne sur deux sur fond teinté. |
 | `hover` | `boolean` | `true` | Teinte la ligne survolée. |
 | `dense` | `boolean` | `false` | Cellules resserrées. |
+| `lines` | `'horizontal' \| 'vertical' \| 'both' \| 'none'` | `'horizontal'` | Traits entre les cellules : entre les lignes, entre les colonnes, les deux, ou aucun. Le trait sous les en-têtes reste toujours affiché. |
 | `autoTableWidth` | `boolean` | `true` | Transmis à `SocleHeadRow`. |
 | `step` | `number` | `10` | Transmis à `SocleHeadRow`. |
 | `storageKey` | `string` | | Transmis à `SocleHeadRow` : mémorise les largeurs dans `localStorage`. |
 | `labels` | `Partial<{ resize: string }>` | | Transmis à `SocleHeadRow`. |
+
+### Traits
+
+`lines` choisit les traits qui séparent les cellules. Ils sont posés par le tableau : ils s'appliquent aux `SocleRow` comme aux `<tr>` écrits à la main.
+
+```vue
+<SocleTable lines="vertical" :columns="columns">…</SocleTable>  <!-- entre les colonnes -->
+<SocleTable lines="both" :columns="columns">…</SocleTable>      <!-- grille complète -->
+<SocleTable lines="none" :columns="columns">…</SocleTable>      <!-- aucun trait -->
+```
 
 ### Taille du texte
 

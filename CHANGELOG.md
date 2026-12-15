@@ -4,6 +4,18 @@ Les changements notables de socle-ui-table sont consignés ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [0.4.0] - 2026-12-15
+
+### Ajouté
+
+- `SocleTable` : prop `lines` pour les traits entre les cellules : `'horizontal'` (par défaut, l'aspect actuel), `'vertical'`, `'both'` ou `'none'`.
+- Type `TableLines`.
+- Démo : choix des traits.
+
+### Modifié
+
+- Dans un `SocleTable`, `SocleRow` ne pose plus son trait bas lui-même : c'est le tableau qui trace les traits. Hors d'un `SocleTable`, la ligne le garde.
+
 ## [0.3.0] - 2026-12-02
 
 ### Ajouté

@@ -375,6 +375,11 @@ export interface TableContext {
   readonly columns: readonly TableColumn[]
   /** Espacement réduit des cellules. */
   readonly dense: boolean
+  /** Traits entre les cellules. */
+  readonly lines: TableLines
 }
+
+/** Traits entre les cellules d'un SocleTable. */
+export type TableLines = 'horizontal' | 'vertical' | 'both' | 'none'
 
 export const TABLE_CONTEXT: InjectionKey<TableContext> = Symbol('socle-table')
