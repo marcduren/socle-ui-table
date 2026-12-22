@@ -2,6 +2,8 @@
 
 Tableau Vue 3 accessible, compagnon de [socle-ui](https://github.com/marcduren/socle-ui) : en-têtes triables et redimensionnables, lignes, cellules alignées selon la colonne, et fonctions utilitaires (tri, recherche, total, export CSV).
 
+[Aperçu](https://www.socle-ui-table.pnum.fr/)
+
 | Composant | Rôle |
 | --- | --- |
 | [`SocleTable`, `SocleRow`, `SocleCell`](docs/SocleTable.md) | Tableau complet : en-têtes triables et redimensionnables, lignes, cellules alignées selon la colonne |
