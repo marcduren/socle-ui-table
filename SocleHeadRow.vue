@@ -24,11 +24,11 @@
   - Trier : clic sur l'en-tête d'une colonne `sortable` → croissant, décroissant, sans tri.
 
   Le composant ne trie pas les lignes : il met à jour v-model:sort ({ name, direction }),
-  et l'appelant trie ses données, avec sortRows() (socle-ui/table) ou sa propre fonction.
+  et l'appelant trie ses données, avec sortRows() (socle-ui-table) ou sa propre fonction.
 
 -->
 <script setup lang="ts" generic="R">
-import { computed, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch, watchEffect } from 'vue'
 import {
   DEFAULT_COLUMN_MIN_WIDTH,
   DEFAULT_COLUMN_WIDTH,
@@ -72,6 +72,10 @@ defineSlots<{
 
 const L = computed<Labels>(() => ({ ...defaultLabels, ...props.labels }))
 
+/* ---------- Identifiants ---------- */
+const uid = useId()
+const labelId = (i: number) => `${uid}-label-${i}`
+
 /* ---------- Largeurs ---------- */
 const minOf = (c: TableColumn<R>) => c.minWidth ?? DEFAULT_COLUMN_MIN_WIDTH
 const maxOf = (c: TableColumn<R>) => c.maxWidth ?? Infinity
@@ -89,6 +93,9 @@ function setWidth(c: TableColumn<R>, w: number) {
   if (next !== widths.value[c.name]) widths.value = { ...widths.value, [c.name]: next }
 }
 
+/** Maximum annoncé pour la poignée : sans aria-valuemax, il vaut 100, et la largeur serait plafonnée à cette valeur. */
+const ariaMaxOf = (c: TableColumn<R>) => c.maxWidth ?? Math.max(widthOf(c), 2000)
+
 /** Revient à la largeur initiale de la colonne. */
 function resetWidth(c: TableColumn<R>) {
   if (!(c.name in widths.value)) return
@@ -97,17 +104,17 @@ function resetWidth(c: TableColumn<R>) {
 }
 
 /* ---------- Mémorisation (localStorage) ---------- */
-/** Lit les largeurs enregistrées ; ignore les colonnes inconnues et les valeurs invalides. */
+/** Lit les largeurs enregistrées ; ignore les valeurs invalides. Les colonnes inconnues sont gardées, sans effet :
+ *  elles peuvent arriver plus tard (chargées par une API, masquées pour l'instant). */
 function loadWidths(key: string): Record<string, number> | null {
   try {
     const raw = localStorage.getItem(key)
     if (!raw) return null
     const data: unknown = JSON.parse(raw)
     if (!data || typeof data !== 'object' || Array.isArray(data)) return null
-    const names = new Set(props.columns.map((c) => c.name))
     const out: Record<string, number> = {}
     for (const [name, w] of Object.entries(data)) {
-      if (names.has(name) && typeof w === 'number' && Number.isFinite(w)) out[name] = w
+      if (typeof w === 'number' && Number.isFinite(w)) out[name] = w
     }
     return out
   } catch {
@@ -126,12 +133,15 @@ function saveWidths(key: string, value: Record<string, number>) {
 }
 
 // Lecture dès la création (et à chaque changement de clé) : le premier rendu a déjà les bonnes largeurs.
+// À la création, sans rien d'enregistré, la valeur initiale du v-model est gardée ; à un changement de clé,
+// les largeurs présentes sont celles de l'ancienne : on revient aux largeurs initiales des colonnes.
 watch(
   () => props.storageKey,
-  (key) => {
+  (key, oldKey) => {
     if (!key) return
     const stored = loadWidths(key)
     if (stored) widths.value = stored
+    else if (oldKey) widths.value = {}
   },
   { immediate: true },
 )
@@ -258,10 +268,12 @@ function ariaSort(c: TableColumn<R>) {
 
 <template>
   <tr ref="row">
+    <!-- aria-labelledby : sans lui, la largeur annoncée par la poignée s'ajouterait au nom de l'en-tête. -->
     <th
-      v-for="col in columns"
+      v-for="(col, i) in columns"
       :key="col.name"
       scope="col"
+      :aria-labelledby="labelId(i)"
       :aria-sort="ariaSort(col)"
       class="relative px-3 py-2 align-middle text-socle-table font-medium text-socle-text-muted"
       :class="col.type === 'number' ? 'text-right' : 'text-left'"
@@ -274,7 +286,7 @@ function ariaSort(c: TableColumn<R>) {
         :class="col.type === 'number' ? 'flex-row-reverse' : ''"
         @click="toggleSort(col)"
       >
-        <span class="min-w-0 truncate">
+        <span :id="labelId(i)" class="min-w-0 truncate">
           <slot name="header" :column="col" :direction="directionOf(col)">{{ col.label }}</slot>
         </span>
         <!-- Croissant / décroissant / triable (visible au survol et au focus) -->
@@ -299,11 +311,12 @@ function ariaSort(c: TableColumn<R>) {
         </svg>
       </button>
 
-      <span v-else class="block truncate">
+      <span v-else :id="labelId(i)" class="block truncate">
         <slot name="header" :column="col" :direction="null">{{ col.label }}</slot>
       </span>
 
-      <!-- Poignée : bord droit de l'en-tête (motif « window splitter » de l'APG) -->
+      <!-- Poignée : bord droit de l'en-tête (motif « window splitter » de l'APG). À cheval sur deux colonnes,
+           sauf la dernière, qui ferait défiler le conteneur en dépassant du tableau. -->
       <span
         v-if="col.resizable !== false"
         role="separator"
@@ -312,8 +325,10 @@ function ariaSort(c: TableColumn<R>) {
         :aria-label="`${L.resize} « ${col.label} »`"
         :aria-valuenow="widthOf(col)"
         :aria-valuemin="minOf(col)"
-        :aria-valuemax="col.maxWidth"
-        class="group/resize absolute inset-y-0 -end-1.5 z-10 w-3 cursor-col-resize touch-none select-none outline-none"
+        :aria-valuemax="ariaMaxOf(col)"
+        :aria-valuetext="`${widthOf(col)} px`"
+        class="group/resize absolute inset-y-0 z-10 w-3 cursor-col-resize touch-none select-none outline-none"
+        :class="i === columns.length - 1 ? 'end-0' : '-end-1.5'"
         @pointerdown="onResizeStart($event, col)"
         @pointermove="onResizeMove($event, col)"
         @pointerup="onResizeEnd"
@@ -322,12 +337,13 @@ function ariaSort(c: TableColumn<R>) {
         @dblclick="resetWidth(col)"
       >
         <span
-          class="absolute inset-y-1.5 left-1/2 w-0.5 -translate-x-1/2 rounded-full transition-colors motion-reduce:transition-none"
-          :class="
+          class="absolute inset-y-1.5 w-0.5 rounded-full transition-colors motion-reduce:transition-none"
+          :class="[
+            i === columns.length - 1 ? 'end-0' : 'left-1/2 -translate-x-1/2',
             resizing === col.name
               ? 'bg-socle-accent'
-              : 'bg-socle-border-subtle group-hover/resize:bg-socle-border-strong group-focus-visible/resize:bg-socle-accent'
-          "
+              : 'bg-socle-border-subtle group-hover/resize:bg-socle-border-strong group-focus-visible/resize:bg-socle-accent',
+          ]"
         />
       </span>
     </th>

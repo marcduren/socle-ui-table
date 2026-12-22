@@ -89,7 +89,7 @@ Les deux modèles sont facultatifs : sans `v-model`, le composant garde son éta
 sortRows(rows, columns, sort, locale = 'fr-FR'): R[]
 ```
 
-Renvoie une copie triée des lignes, sans modifier l'original. Le tri est stable, et les valeurs vides (`null`, `undefined`, `''`, nombre invalide) vont toujours en fin de liste, quel que soit le sens. Selon le `type` de la colonne :
+Renvoie une copie triée des lignes, sans modifier l'original. Le tri est stable, et les valeurs vides (`null`, `undefined`, `''`, nombre ou date invalide) vont toujours en fin de liste, quel que soit le sens. Selon le `type` de la colonne :
 
 | Type | Comparaison |
 | --- | --- |
@@ -114,8 +114,8 @@ Une colonne peut fournir `value` pour trier sur une autre valeur que `row[name]`
 Avec `storageKey`, le composant relit les largeurs enregistrées sous cette clé dès sa création (le premier rendu a déjà les bonnes largeurs) et les enregistre à chaque changement : à la fin d'un glisser (pas à chaque mouvement), à chaque touche, au double-clic. Si toutes les colonnes reviennent à leur largeur initiale, la clé est supprimée.
 
 - La valeur est l'objet de `v-model:widths` en JSON (`{"client":260}`). Les largeurs enregistrées l'emportent sur la valeur initiale de `v-model:widths` ; vider ce modèle (`widths = {}`) efface donc aussi la mémoire.
-- Les colonnes qui n'existent plus et les valeurs invalides sont ignorées à la lecture ; les largeurs restent bornées par `minWidth` / `maxWidth`.
-- Choisissez une clé par tableau, préfixée par l'application si plusieurs partagent le domaine. Changer la clé relit les largeurs enregistrées sous la nouvelle.
+- Les valeurs invalides sont ignorées à la lecture. La largeur d'une colonne absente de `columns` est gardée, sans effet : elle s'applique si la colonne arrive plus tard (chargée par une API, masquée un moment). Les largeurs restent bornées par `minWidth` / `maxWidth`.
+- Choisissez une clé par tableau, préfixée par l'application si plusieurs partagent le domaine. Changer la clé relit les largeurs enregistrées sous la nouvelle ; s'il n'y en a pas, les colonnes reprennent leur largeur initiale.
 - Sans `localStorage` (rendu serveur, stockage bloqué, quota dépassé), le redimensionnement marche, sans mémorisation. En rendu serveur, le premier rendu se fait avec les largeurs initiales.
 - Pour un autre stockage (préférences en base, `sessionStorage`…), utilisez `v-model:widths` sans `storageKey`.
 

@@ -130,8 +130,8 @@ downloadCsv(rows, columns, filename = 'export.csv', options?): void
 | `escapeFormulas` | `boolean` | `true` | Préfixe d'une apostrophe les textes qui commencent par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot, pour qu'un tableur ne les exécute pas comme une formule. Les nombres ne sont pas touchés. |
 | `locale` | `string` | `'fr-FR'` | Langue des nombres : `1250,5` en français, `1250.5` avec `'en-US'`. |
 
-- **Valeurs** : lues dans `column.value`, ou à défaut `row[name]`, comme pour le tri. Une colonne `number` est écrite sans séparateur de milliers (`1250,5`) et une colonne `date` en ISO (`2026-11-24`, avec l'heure si elle existe) : le tableur les reconnaît comme des nombres et des dates. Une valeur vide donne un champ vide.
-- **Texte du fichier** : quand le fichier doit contenir autre chose que la valeur brute, donnez à la colonne `exportText` :
+- **Valeurs** : lues dans `column.value`, ou à défaut `row[name]`, comme pour le tri. Une colonne `number` est écrite sans séparateur de milliers (`1250,5`) et une colonne `date` en ISO (`2026-11-24`, avec l'heure si elle existe) : le tableur les reconnaît comme des nombres et des dates. Une valeur JavaScript de type `number` est écrite de la même façon dans une colonne sans `type`. Une date qui n'existe pas (`2026-02-31`, `0000-00-00`) garde son texte d'origine. Une valeur vide donne un champ vide.
+- **Texte du fichier** : quand le fichier doit contenir autre chose que la valeur brute, donnez à la colonne `exportText` (un nombre renvoyé est écrit selon `locale`) :
 
   ```ts
   { name: 'status', label: 'Statut', exportText: (o) => STATUS_LABELS[o.status] }

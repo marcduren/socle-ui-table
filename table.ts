@@ -64,20 +64,31 @@ function isEmpty(v: unknown): boolean {
   return v === null || v === undefined || v === '' || (typeof v === 'number' && Number.isNaN(v))
 }
 
+/** Jour en heure locale (ms), ou NaN s'il n'existe pas : `new Date()` reporterait le 31 février au 3 mars. */
+function localDay(y: number, m: number, d: number): number {
+  const date = new Date(y, m - 1, d)
+  return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d ? date.getTime() : NaN
+}
+
 /**
  * Date → nombre (ms). Accepte un objet Date, un horodatage, une chaîne ISO
  * (« 2026-11-26 », « 2026-11-26T10:00 ») ou française (« 26/11/2026 »).
  * Les dates sans heure sont lues en heure locale, comme dans SocleDatePicker.
+ * Une date qui n'existe pas (« 2026-02-31 », « 0000-00-00 » de MySQL) donne NaN.
  */
 export function toTime(v: unknown): number {
   if (v instanceof Date) return v.getTime()
   if (typeof v === 'number') return v
   if (typeof v !== 'string') return NaN
   const s = v.trim()
-  let m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s)
-  if (m) return new Date(+m[1]!, +m[2]! - 1, +m[3]!).getTime()
+  let m = /^(\d{4})-(\d{2})-(\d{2})(?=$|[T ])/.exec(s)
+  if (m) {
+    const day = localDay(+m[1]!, +m[2]!, +m[3]!)
+    // Avec une heure, le jour est seulement vérifié : Date.parse() lit le tout.
+    return Number.isNaN(day) || m[0] === s ? day : Date.parse(s)
+  }
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s)
-  if (m) return new Date(+m[3]!, +m[2]! - 1, +m[1]!).getTime()
+  if (m) return localDay(+m[3]!, +m[2]!, +m[1]!)
   return Date.parse(s)
 }
 
@@ -298,6 +309,8 @@ function csvField(v: string, separator: string): string {
  *
  * - Les colonnes 'number' sont écrites sans séparateur de milliers (« 1250,5 »), les colonnes 'date' en ISO
  *   (« 2026-11-24 ») : un tableur les reconnaît comme des nombres et des dates.
+ * - Un nombre (type `number` de JavaScript) est écrit de la même façon dans une colonne sans type, ou renvoyé
+ *   par `exportText`. Une date invalide garde son texte d'origine.
  * - `exportText` remplace la valeur d'une colonne ; les valeurs vides donnent un champ vide.
  */
 export function exportCsv<R>(
@@ -314,14 +327,15 @@ export function exportCsv<R>(
     let isText = true
     if (col.exportText) {
       const v = col.exportText(row)
-      if (v == null) return ''
-      isText = typeof v === 'string'
-      text = String(v)
+      if (isEmpty(v)) return ''
+      isText = typeof v !== 'number'
+      text = typeof v === 'number' ? number.format(v) : String(v)
     } else {
       const raw = col.value ? col.value(row) : (row as Record<string, unknown>)[col.name]
       if (isEmpty(raw)) return ''
       const type = col.type ?? 'string'
-      const n = type === 'number' ? toNumber(raw) : NaN
+      // Une valeur déjà numérique reste un nombre, même sans `type: 'number'` ; dans une colonne 'date', c'est un horodatage.
+      const n = type === 'number' || (type !== 'date' && typeof raw === 'number') ? toNumber(raw) : NaN
       const t = type === 'date' || raw instanceof Date ? toTime(raw) : NaN
       if (Number.isFinite(n)) {
         text = number.format(n)

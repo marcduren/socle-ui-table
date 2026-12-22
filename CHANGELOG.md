@@ -4,6 +4,18 @@ Les changements notables de socle-ui-table sont consignés ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Corrigé
+
+- `SocleHeadRow`, `SocleTable` : les largeurs mémorisées par `storageKey` étaient effacées quand les colonnes arrivaient après le montage (chargées par une API). La largeur d'une colonne absente est maintenant gardée jusqu'à son retour.
+- `SocleHeadRow`, `SocleTable` : après un changement de `storageKey` vers une clé sans largeurs enregistrées, celles de l'ancienne clé restaient appliquées. Les colonnes reprennent leur largeur initiale.
+- `SocleHeadRow` : le nom accessible d'un en-tête ne contient plus la largeur de sa poignée (« Référence 100 »), et la poignée annonce sa largeur réelle au lieu de la plafonner à 100.
+- `SocleHeadRow` : la poignée de la dernière colonne ne dépasse plus du tableau, ce qui faisait apparaître un défilement horizontal inutile.
+- Colonnes `date` : une date qui n'existe pas (`2026-02-31`, `0000-00-00` de MySQL) était convertie en une autre date. Elle est maintenant invalide : en fin de liste au tri, et écrite telle quelle par `exportCsv()`.
+- `exportCsv()` : un nombre renvoyé par `exportText` est écrit selon `locale` (« 1250,5 » et non « 1250.5 »).
+- `exportCsv()` : un nombre dans une colonne sans `type` est écrit selon `locale`, et un nombre négatif n'y est plus préfixé d'une apostrophe.
+
 ## [0.4.0] - 2026-12-15
 
 ### Ajouté
