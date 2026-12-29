@@ -4,6 +4,12 @@ Les changements notables de socle-ui-table sont consignés ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- Constante `version` : version du paquet, sous forme de chaîne (`import { version } from 'socle-ui-table'`).
+
 ## [0.4.1] - 2026-12-22
 
 ### Corrigé
