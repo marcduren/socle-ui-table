@@ -40,7 +40,7 @@ import SocleTable from 'socle-ui-table/SocleTable.vue'
 La version du paquet est exportée, pour l'afficher ou la journaliser :
 
 ```ts
-import { version } from 'socle-ui-table' // '0.4.1'
+import { version } from 'socle-ui-table' // '0.5.0'
 ```
 
 > Le guide [INTEGRATION.md](INTEGRATION.md) détaille l'intégration dans un projet Vite + Vue + Tailwind, étape par étape : installation, configuration de Tailwind et TypeScript, exemple complet, migration depuis les tableaux de socle-ui et problèmes fréquents.
