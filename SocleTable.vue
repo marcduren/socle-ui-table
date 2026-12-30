@@ -17,7 +17,7 @@
   - Tri, largeurs, mémorisation : comme SocleHeadRow (mêmes props et v-model, transmis tels quels).
   - Comme SocleHeadRow, le composant ne trie pas les lignes : l'appelant les trie (sortRows()).
   - caption : titre du tableau, lu par les lecteurs d'écran (visible avec caption-visible).
-  - Aspect : striped (une ligne sur deux teintée), stripedColumns (une colonne sur deux), hover (survol des lignes, actif par défaut),
+  - Aspect : striped (une ligne sur deux teintée), stripedColumns (une colonne sur deux), hover (contour de la ligne survolée, actif par défaut),
              dense (cellules resserrées), lines (traits entre les cellules : 'horizontal' par défaut,
              'vertical', 'both' ou 'none').
   - Taille du texte : token --socle-table-font-size (défaut text-sm), sur :root ou sur le tableau :
@@ -41,7 +41,7 @@ const props = withDefaults(
     striped?: boolean
     /** Une colonne sur deux sur fond teinté. */
     stripedColumns?: boolean
-    /** Teinte la ligne survolée. */
+    /** Entoure la ligne survolée d'un contour. */
     hover?: boolean
     /** Cellules resserrées. */
     dense?: boolean
@@ -139,7 +139,7 @@ const linesClass = computed(() => {
       >
         <slot name="caption">{{ caption }}</slot>
       </caption>
-      <!-- Le fond d'un <col> est peint sous celui des lignes et des cellules : survol, sélection
+      <!-- Le fond d'un <col> est peint sous celui des lignes et des cellules : sélection
            et fonds posés par l'appelant restent visibles. -->
       <colgroup v-if="stripedColumns">
         <col
@@ -166,7 +166,11 @@ const linesClass = computed(() => {
       <tbody
         :class="[
           striped && '[&>tr:nth-child(even)]:bg-socle-table-stripe',
-          hover && '[&>tr:not([data-socle-empty]):hover]:bg-socle-surface-hover',
+          // Couleur posée hors survol : sinon transition-colors (SocleRow) la ferait partir de celle du texte.
+          hover && [
+            '[&>tr]:outline-socle-table-hover-outline',
+            '[&>tr:not([data-socle-empty]):hover]:outline-2 [&>tr:not([data-socle-empty]):hover]:-outline-offset-2',
+          ],
         ]"
       >
         <template v-for="rows in [slots.default?.()]" :key="0">

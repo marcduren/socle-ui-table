@@ -33,6 +33,18 @@
   );
 }
 
+/*
+  Contour de la ligne survolée (SocleTable : hover) : la teinte de survol, rapprochée de la couleur
+  du texte. Un peu plus foncé qu'elle en thème clair, un peu plus clair en thème sombre.
+*/
+@theme inline {
+  --color-socle-table-hover-outline: color-mix(
+    in oklab,
+    var(--socle-color-surface-hover) 80%,
+    var(--socle-color-text)
+  );
+}
+
 @layer components {
   /* Pendant un redimensionnement de colonne : curseur partout et pas de sélection de texte. */
   html.socle-table-resizing,
