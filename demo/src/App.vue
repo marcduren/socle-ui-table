@@ -70,6 +70,7 @@ const sort = ref<TableSort | null>({ name: 'date', direction: 'desc' })
 const widths = ref<Record<string, number>>({})
 const query = ref('')
 const striped = ref(false)
+const stripedColumns = ref(false)
 const dense = ref(false)
 const lines = ref<TableLines>('horizontal')
 const lineOptions = [
@@ -158,6 +159,10 @@ const formatDate = (iso: string) => {
             Lignes alternées
           </label>
           <label class="flex items-center gap-2">
+            <input v-model="stripedColumns" type="checkbox" class="size-4 accent-socle-accent" />
+            Colonnes alternées
+          </label>
+          <label class="flex items-center gap-2">
             <input v-model="dense" type="checkbox" class="size-4 accent-socle-accent" />
             Resserré
           </label>
@@ -176,6 +181,7 @@ const formatDate = (iso: string) => {
         v-model:widths="widths"
         :columns="columns"
         :striped="striped"
+        :striped-columns="stripedColumns"
         :dense="dense"
         :lines="lines"
         :style="tableStyle"

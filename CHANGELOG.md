@@ -4,6 +4,17 @@ Les changements notables de socle-ui-table sont consignés ici.
 
 Le format suit [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/) et le projet applique le [versionnage sémantique](https://semver.org/lang/fr/).
 
+## [Non publié]
+
+### Ajouté
+
+- `SocleTable` : prop `stripedColumns`, une colonne sur deux sur fond teinté. Cumulable avec `striped`.
+- Token `--socle-table-stripe-bg` : teinte des lignes et colonnes alternées.
+
+### Modifié
+
+- `SocleTable` : la teinte par défaut de `striped` est un peu plus marquée, et plus claire que le fond du tableau en thème sombre (elle était plus foncée). Pour garder l'ancienne : `--socle-table-stripe-bg: var(--socle-color-surface-muted)`.
+
 ## [0.5.0] - 2026-12-29
 
 ### Ajouté

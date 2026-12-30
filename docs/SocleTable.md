@@ -149,6 +149,7 @@ downloadCsv(rows, columns, filename = 'export.csv', options?): void
 | `caption` | `string` | | Titre du tableau (`<caption>`), lu par les lecteurs d'écran. Recommandé. |
 | `captionVisible` | `boolean` | `false` | Affiche le titre au-dessus du tableau (sinon, il est seulement lu). |
 | `striped` | `boolean` | `false` | Une ligne sur deux sur fond teinté. |
+| `stripedColumns` | `boolean` | `false` | Une colonne sur deux sur fond teinté (2e, 4e…). Cumulable avec `striped`. |
 | `hover` | `boolean` | `true` | Teinte la ligne survolée. |
 | `dense` | `boolean` | `false` | Cellules resserrées. |
 | `lines` | `'horizontal' \| 'vertical' \| 'both' \| 'none'` | `'horizontal'` | Traits entre les cellules : entre les lignes, entre les colonnes, les deux, ou aucun. Le trait sous les en-têtes reste toujours affiché. |
@@ -165,6 +166,21 @@ downloadCsv(rows, columns, filename = 'export.csv', options?): void
 <SocleTable lines="vertical" :columns="columns">…</SocleTable>  <!-- entre les colonnes -->
 <SocleTable lines="both" :columns="columns">…</SocleTable>      <!-- grille complète -->
 <SocleTable lines="none" :columns="columns">…</SocleTable>      <!-- aucun trait -->
+```
+
+### Lignes et colonnes alternées
+
+`striped` et `stripedColumns` partagent la même teinte, réglable par le token `--socle-table-stripe-bg`. Par défaut, elle se place entre le fond du tableau (`--socle-color-surface`) et la teinte de survol (`--socle-color-surface-hover`), et suit donc le thème.
+
+```css
+/* Tous les tableaux de l'application */
+:root { --socle-table-stripe-bg: var(--color-teal-50); }
+[data-theme="dark"] { --socle-table-stripe-bg: var(--color-teal-950); }
+```
+
+```vue
+<!-- Un seul tableau -->
+<SocleTable striped style="--socle-table-stripe-bg: var(--color-amber-50)" :columns="columns">…</SocleTable>
 ```
 
 ### Taille du texte

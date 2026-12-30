@@ -17,11 +17,12 @@
   - Tri, largeurs, mémorisation : comme SocleHeadRow (mêmes props et v-model, transmis tels quels).
   - Comme SocleHeadRow, le composant ne trie pas les lignes : l'appelant les trie (sortRows()).
   - caption : titre du tableau, lu par les lecteurs d'écran (visible avec caption-visible).
-  - Aspect : striped (une ligne sur deux teintée), hover (survol des lignes, actif par défaut),
+  - Aspect : striped (une ligne sur deux teintée), stripedColumns (une colonne sur deux), hover (survol des lignes, actif par défaut),
              dense (cellules resserrées), lines (traits entre les cellules : 'horizontal' par défaut,
              'vertical', 'both' ou 'none').
   - Taille du texte : token --socle-table-font-size (défaut text-sm), sur :root ou sur le tableau :
       <SocleTable style="--socle-table-font-size: var(--text-xs)" … />
+  - Teinte des lignes et colonnes alternées : token --socle-table-stripe-bg.
   - Slot empty : affiché sur toute la largeur quand le slot par défaut ne rend aucune ligne.
 -->
 <script setup lang="ts" generic="R">
@@ -38,6 +39,8 @@ const props = withDefaults(
     captionVisible?: boolean
     /** Une ligne sur deux sur fond teinté. */
     striped?: boolean
+    /** Une colonne sur deux sur fond teinté. */
+    stripedColumns?: boolean
     /** Teinte la ligne survolée. */
     hover?: boolean
     /** Cellules resserrées. */
@@ -136,6 +139,15 @@ const linesClass = computed(() => {
       >
         <slot name="caption">{{ caption }}</slot>
       </caption>
+      <!-- Le fond d'un <col> est peint sous celui des lignes et des cellules : survol, sélection
+           et fonds posés par l'appelant restent visibles. -->
+      <colgroup v-if="stripedColumns">
+        <col
+          v-for="(column, i) in columns"
+          :key="column.name"
+          :class="i % 2 === 1 && 'bg-socle-table-stripe'"
+        />
+      </colgroup>
       <thead class="border-b border-socle-border-subtle bg-socle-surface-muted">
         <SocleHeadRow
           v-model:sort="sort"
@@ -153,7 +165,7 @@ const linesClass = computed(() => {
       </thead>
       <tbody
         :class="[
-          striped && '[&>tr:nth-child(even)]:bg-socle-surface-muted',
+          striped && '[&>tr:nth-child(even)]:bg-socle-table-stripe',
           hover && '[&>tr:not([data-socle-empty]):hover]:bg-socle-surface-hover',
         ]"
       >

@@ -21,6 +21,18 @@
   --text-socle-table--line-height: calc(1.25 / 0.875);
 }
 
+/*
+  Fond des lignes et colonnes alternées (SocleTable : striped, stripedColumns).
+  Sans --socle-table-stripe-bg : entre le fond du tableau et la teinte de survol, plus proche
+  de celle-ci, en thème clair comme en thème sombre.
+*/
+@theme inline {
+  --color-socle-table-stripe: var(
+    --socle-table-stripe-bg,
+    color-mix(in oklab, var(--socle-color-surface-hover) 75%, var(--socle-color-surface))
+  );
+}
+
 @layer components {
   /* Pendant un redimensionnement de colonne : curseur partout et pas de sélection de texte. */
   html.socle-table-resizing,

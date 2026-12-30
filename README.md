@@ -47,7 +47,7 @@ import { version } from 'socle-ui-table' // '0.5.0'
 
 ## Démo
 
-Le dossier `demo/` contient une application Vite + Vue 3 + Tailwind CSS v4 : un tableau de commandes avec tri, colonnes redimensionnables (largeurs mémorisées dans `localStorage`), recherche (`filterRows()`), total (`sumColumn()`), export CSV (`downloadCsv()`), sélection de lignes, lignes alternées, mode resserré, taille du texte et thème sombre. Elle importe `socle-ui-table` depuis le dossier parent (alias Vite) et socle-ui depuis npm.
+Le dossier `demo/` contient une application Vite + Vue 3 + Tailwind CSS v4 : un tableau de commandes avec tri, colonnes redimensionnables (largeurs mémorisées dans `localStorage`), recherche (`filterRows()`), total (`sumColumn()`), export CSV (`downloadCsv()`), sélection de lignes, lignes et colonnes alternées, mode resserré, taille du texte et thème sombre. Elle importe `socle-ui-table` depuis le dossier parent (alias Vite) et socle-ui depuis npm.
 
 ```sh
 cd demo
