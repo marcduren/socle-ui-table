@@ -9,4 +9,4 @@ export type { CellAlign, ColumnType, ExportOptions, SortDirection, TableColumn, 
  * Version de socle-ui-table, identique au champ `version` de package.json.
  * À modifier avec lui à chaque publication.
  */
-export const version = '0.6.0'
+export const version = '0.6.1'
